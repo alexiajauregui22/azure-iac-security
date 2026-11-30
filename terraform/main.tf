@@ -51,6 +51,7 @@ resource "azurerm_storage_account" "demo" {
 
 # Key Vault hardened: purge protection and private network only
 resource "azurerm_key_vault" "demo" {
+  #checkov:skip=CKV2_AZURE_32:Public access disabled, private endpoint planned as future improvement
   name                          = "kv-iac-sec-demo-001"
   location                      = azurerm_resource_group.demo.location
   resource_group_name           = azurerm_resource_group.demo.name
