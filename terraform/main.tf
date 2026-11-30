@@ -20,6 +20,10 @@ resource "azurerm_resource_group" "demo" {
 
 # Storage account hardened
 resource "azurerm_storage_account" "demo" {
+  #checkov:skip=CKV_AZURE_206:Demo environment, LRS accepted to reduce cost
+  #checkov:skip=CKV2_AZURE_1:No critical data, Microsoft-managed keys accepted
+  #checkov:skip=CKV_AZURE_33:Queue service not used
+  #checkov:skip=CKV2_AZURE_33:Public access disabled, private endpoint planned as future improvement
   name                            = "stiacsecdemo001"
   resource_group_name             = azurerm_resource_group.demo.name
   location                        = azurerm_resource_group.demo.location
@@ -29,6 +33,20 @@ resource "azurerm_storage_account" "demo" {
   https_traffic_only_enabled      = true
   allow_nested_items_to_be_public = false
   public_network_access_enabled   = false
+  shared_access_key_enabled       = false
+
+  blob_properties {
+    delete_retention_policy {
+      days = 7
+    }
+    container_delete_retention_policy {
+      days = 7
+    }
+  }
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+  }
 }
 
 # Key Vault hardened: purge protection and private network only
